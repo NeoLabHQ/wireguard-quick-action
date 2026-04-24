@@ -1,4 +1,4 @@
-# WireGuard Quick (wg-quick) Connection Setup - GitHub Action
+# WireGuard Quick (wg-quick) Tunnel Setup - GitHub Action
 
 This GitHub Action simplifies setting up a WireGuard connection with `wg-quick`. It only requires a WireGuard configuration file as input to get your connection up and running quickly. 
 
@@ -11,7 +11,7 @@ This GitHub Action simplifies setting up a WireGuard connection with `wg-quick`.
 To use this GitHub Action, follow these steps in your workflow file:
 
 ```yaml
-name: Set up WireGuard Connection
+name: Set up WireGuard Tunnel
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Set up WireGuard Connection
+    - name: Set up WireGuard Tunnel
       uses: NeoLabHQ/wireguard-quick-action@v2
       with:
         WG_CONFIG_FILE: ${{ secrets.WG_CONFIG_FILE }}
