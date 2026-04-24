@@ -1,23 +1,28 @@
-name: Easy WireGuard Connection
-description: Easy WireGuard Connection Setup
+name: WireGuard Quick Tunnel Setup
+description: Action that setups WireGuard connection using `wg-quick`
 
 inputs:
   WG_CONFIG_FILE:
     description: WireGuard (wg-quick) configuration file
     required: true
 
+# JavaScript (Node.js) action. This is deliberate: only JS and Docker actions
+# support `runs.post` / `runs.post-if`, which is the documented hook that runs
+# at the END OF THE JOB (after all subsequent steps in the caller workflow
+# have completed, including on failure or cancellation). Composite actions
+# do not support `post:` — their `if: always()` only runs at the end of the
+# composite action itself, which would tear the tunnel down before the
+# caller's remaining steps see it. See:
+# https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax
 runs:
-    using: composite
-    steps:
-        - run: |
-              sudo apt install resolvconf
-              sudo apt install wireguard
-              echo "${{ inputs.WG_CONFIG_FILE }}" > wg0.conf
-              sudo chmod 600 wg0.conf
-              echo "setting config"
-              sudo wg-quick up ./wg0.conf
-          shell: bash
+  using: 'node20'
+  main: 'main.js'
+  post: 'post.js'
+  # Explicit `always()` ensures teardown runs on success, failure, and
+  # cancellation. (The docs state `post-if` defaults to `always()` when
+  # omitted, but being explicit is more robust against future default changes.)
+  post-if: 'always()'
 
 branding:
   icon: shield
-  color: red
+  color: blue
