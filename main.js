@@ -23,8 +23,9 @@ const SCRIPT = path.join(__dirname, 'wg-up.sh');
 
 // Path the bash script writes to. Kept in sync with wg-up.sh/wg-down.sh via
 // the WG_CONFIG_PATH env var, and persisted to GITHUB_STATE so the post step
-// can locate it even if we ever relocate it off the workspace root.
-const CONFIG_PATH = './wg0.conf';
+// can locate it. Must stay under /etc/wireguard: Ubuntu 26.04+ AppArmor
+// profile for wg-quick denies reading configs anywhere else, even as root.
+const CONFIG_PATH = '/etc/wireguard/wg0.conf';
 
 /** Emit a GitHub Actions error annotation and exit non-zero. */
 const failAction = (message) => {
