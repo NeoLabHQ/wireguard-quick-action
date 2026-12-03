@@ -26,7 +26,7 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Set up WireGuard Tunnel
-      uses: NeoLabHQ/wireguard-quick-action@v2
+      uses: NeoLabHQ/wireguard-quick-action@v1
       with:
         WG_CONFIG_FILE: ${{ secrets.WG_CONFIG_FILE }}
 ```
