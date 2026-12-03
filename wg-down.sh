@@ -4,9 +4,11 @@
 #
 # Contract:
 #   IN : $WG_CONFIG_PATH  — path to the wg config written by wg-up.sh.
-#                           Optional; defaults to ./wg0.conf.
+#                           Optional; defaults to /etc/wireguard/wg0.conf.
 #                           If the file is absent, this script is a no-op
 #                           (the `up` phase likely never ran; nothing to undo).
+#   OUT: $WG_CONFIG_PATH is removed after teardown so the private key does
+#        not persist on self-hosted runners.
 #
 # Invoked by: post.js at the END OF THE JOB (via `runs.post` in action.yml),
 # which runs on success, failure, and cancellation.
@@ -21,9 +23,11 @@ set -uo pipefail
 
 log() { printf '[wg-down] %s\n' "$*"; }
 
-WG_CONFIG_PATH="${WG_CONFIG_PATH:-./wg0.conf}"
+WG_CONFIG_PATH="${WG_CONFIG_PATH:-/etc/wireguard/wg0.conf}"
 
-if [ ! -f "$WG_CONFIG_PATH" ]; then
+# `sudo` because /etc/wireguard is mode 0700 root, so the runner user cannot
+# even stat files inside it.
+if ! sudo test -f "$WG_CONFIG_PATH"; then
     log "$WG_CONFIG_PATH not found; nothing to tear down."
     exit 0
 fi
@@ -36,6 +40,8 @@ sudo wg-quick down "$WG_CONFIG_PATH" || {
     rc=$?
     log "wg-quick down exited $rc (continuing, teardown is best-effort)"
 }
+
+sudo rm -f "$WG_CONFIG_PATH" || log "failed to remove $WG_CONFIG_PATH (continuing)"
 
 log 'teardown complete.'
 exit 0

@@ -36,7 +36,7 @@ try {
     // Recover the config path saved by main.js via GITHUB_STATE. The runner
     // exposes saved state as STATE_<key> env vars in the post step. Fall back
     // to the default if the up step never ran (state will be unset).
-    const configPath = process.env.STATE_wg_config_path || './wg0.conf';
+    const configPath = process.env.STATE_wg_config_path || '/etc/wireguard/wg0.conf';
 
     execFileSync('bash', [SCRIPT], {
         stdio: 'inherit',
